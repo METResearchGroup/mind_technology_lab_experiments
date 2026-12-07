@@ -6,6 +6,13 @@ Adds a status panel on the query results page so users can start an async CSV ex
 
 Users click **Export CSV**, see job status update in place (`pending` → `running` → `completed`), and download the file when a temporary URL appears.
 
+```diff
+ QueryResultsPage
+-  └─ link out to separate export status page
++  ├─ ExportStatusPanel    // create job, poll, download link
++  └─ Export CSV button
+```
+
 ## Purpose
 
 Large exports previously required copying a job ID and polling a separate status page, which made the async export flow easy to abandon mid-job.
@@ -84,8 +91,16 @@ Expected: status panel appears inline, transitions to `completed`, and shows a w
 
 ### Before
 
-![Before: query results page without inline export status](screenshots/export-status-before.png)
+![Before: query results page without inline export status](https://github.com/acme/app/blob/3f9c2ab41d7e0b65a8c1f2d9e4b7a0c3d5e6f718/export-status/before-results.png?raw=true)
 
 ### After
 
-![After: query results page with inline export status panel and download link](screenshots/export-status-after.png)
+![After: query results page with inline export status panel and download link](https://github.com/acme/app/blob/3f9c2ab41d7e0b65a8c1f2d9e4b7a0c3d5e6f718/export-status/after-results.png?raw=true)
+
+## Merge Danger
+
+**Door:** two-way
+
+UI-only; `POST /exports` and `GET /exports/{export_id}` are unchanged.
+
+**Blast radius:** query results page
