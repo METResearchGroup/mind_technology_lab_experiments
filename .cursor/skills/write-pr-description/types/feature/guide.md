@@ -52,12 +52,22 @@ Common anti-patterns:
 
 An example:
 
-```markdown
+````markdown
 Adds asynchronous CSV exports for queries that are too large to return in a normal API response.
 
 The API creates an export job and returns a job identifier immediately. A background worker
 generates the file, stores it in S3, and exposes a temporary download URL when processing completes.
+
+```diff
+ POST /exports
+-  └─ run query + stream CSV in response
++  └─ createJob() → { export_id, status: pending }
++  GET /exports/{export_id}   (poll)
++  Worker → Job Store + S3 → download_url when completed
 ```
+````
+
+After the Summary prose, add the smallest view that makes the key point clear. Follow [../../shared/summary-view.md](../../shared/summary-view.md). Place each visual directly under the short text it supports. Keep only the calls, files, props, states, and boundaries needed. One view is enough; use several only when each answers a different question. Do not use all of them. If Architecture already draws the same picture, Summary uses a smaller, different view.
 
 ### 3. Purpose
 
@@ -80,6 +90,18 @@ Currently, users must wait for long-running queries to complete before receiving
 
 This feature introduces asynchronous CSV exports, allowing users to receive the results as they become available.
 ```
+
+### 3a. User journeys (large PRs)
+
+Add this section when the PR is large and changes several parts of the system or several things a user or operator experiences. Skip it for small, single-flow features.
+
+- Open with one or two sentences that say how to read the diagrams (for example, what marks a step as new).
+- Use one subsection per journey, named for what the person gets, with a tag such as "new", "moved", or "fixed".
+- Start each journey with **Why it matters** (the user or business reason) and **What the app does** (what the person sees, including edge cases like dismiss, ignore, or expiry).
+- Follow with one Mermaid sequence or flow diagram. Name the real component or service for each participant, and mark new steps with `Note over ... : New: ...` or a green `classDef new`.
+- Add a shared-path diagram first when several journeys use the same route.
+
+See [examples/example5.md](examples/example5.md) for a full example.
 
 ### 4. Architecture
 
@@ -230,3 +252,19 @@ Verify that:
 - Required services are mentioned.
 - Paths assume a clear working directory.
 - Examples use good placeholder values.
+
+### 7. Merge Danger
+
+End every feature PR with **Merge Danger**. See [../../shared/merge-danger.md](../../shared/merge-danger.md) for door types and output shape.
+
+For features, **one-way** usually means a new public contract or stored shape (API fields clients depend on, job records, published prompt versions, migrations). **Two-way** usually means private behavior behind the same API (feature flag, handler-only logic, UI-only change).
+
+````markdown
+## Merge Danger
+
+**Door:** one-way
+
+New job store rows and queue messages remain if the deploy is reverted; callers already expect `export_id` and poll.
+
+**Blast radius:** async export callers and stored export jobs
+````
